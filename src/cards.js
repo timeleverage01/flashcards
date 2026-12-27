@@ -1,6 +1,15 @@
 // localStorage 저장 키 (SPEC.md 3.1)
 export const STORAGE_KEY = 'flashcards.v1';
 
+// 라이트너 상자별 복습 간격(일) 매핑 (SPEC.md 3.3)
+const BOX_INTERVALS = {
+  1: 1,
+  2: 2,
+  3: 4,
+  4: 7,
+  5: 14,
+};
+
 // 로컬 시간대 기준 'YYYY-MM-DD' 날짜 문자열을 반환한다 (SPEC.md 3.2, 4.3)
 export function getTodayDate(date = new Date()) {
   const year = date.getFullYear();
@@ -117,4 +126,59 @@ export function parseStoredCards(rawJson) {
   } catch {
     return { ok: false, cards: [] };
   }
+}
+
+// 'YYYY-MM-DD' 날짜 문자열에 일수를 더해 반환한다 (월/연도 넘김 안전 처리 — SPEC.md 4.2, 4.3)
+export function addDays(dateStr, days) {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  // 시간대 오차를 피하기 위해 UTC 자정 기준으로 날짜를 계산한다
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  const nextYear = date.getUTCFullYear();
+  const nextMonth = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const nextDay = String(date.getUTCDate()).padStart(2, '0');
+  return `${nextYear}-${nextMonth}-${nextDay}`;
+}
+
+// 학습 결과(알아요/몰라요)에 따라 새 카드 상태를 계산한다 — 원본 불변성 유지 (SPEC.md 4.2, F8)
+export function gradeCard(card, isKnown, today) {
+  if (isKnown) {
+    // 상자 5에서 맞히면 상자는 5로 유지하고 졸업 처리한다 (AC14)
+    if (card.box >= 5) {
+      return {
+        ...card,
+        box: 5,
+        graduated: true,
+        nextReview: null,
+      };
+    }
+
+    // 상자 1~4에서 맞히면 다음 상자로 올리고 해당 상자 간격만큼 복습일을 미룬다 (AC3)
+    const nextBox = card.box + 1;
+    return {
+      ...card,
+      box: nextBox,
+      graduated: false,
+      nextReview: addDays(today, BOX_INTERVALS[nextBox]),
+    };
+  }
+
+  // 틀리면("몰라요") 상자 1로 초기화하고 내일(+1일) 복습으로 설정한다 (AC4)
+  return {
+    ...card,
+    box: 1,
+    graduated: false,
+    nextReview: addDays(today, 1),
+  };
+}
+
+// 오늘 복습 대상(졸업 제외, nextReview <= today)을 상자 번호 낮은 순으로 정렬해 반환한다 (SPEC.md 4.3, F5)
+export function getDueCards(cards, today) {
+  return cards
+    .filter((card) => !card.graduated && card.nextReview !== null && card.nextReview <= today)
+    .sort((a, b) => {
+      if (a.box !== b.box) {
+        return a.box - b.box;
+      }
+      return String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? ''));
+    });
 }
