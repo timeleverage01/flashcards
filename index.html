@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>단어 암기 카드 (Flashcards)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="app-header">
+      <h1>단어 암기 카드</h1>
+      <p class="subtitle">라이트너 학습법 기반 플래시카드</p>
+    </header>
+
+    <!-- F1: 카드 추가 폼 -->
+    <section class="panel" aria-labelledby="add-card-heading">
+      <h2 id="add-card-heading">새 카드 추가</h2>
+      <form id="add-card-form" novalidate>
+        <div class="form-row">
+          <div class="field">
+            <label for="front-input">앞면 (영어 단어)</label>
+            <input
+              id="front-input"
+              name="front"
+              type="text"
+              placeholder="예: apple"
+              autocomplete="off"
+            />
+          </div>
+          <div class="field">
+            <label for="back-input">뒷면 (뜻)</label>
+            <input
+              id="back-input"
+              name="back"
+              type="text"
+              placeholder="예: 사과"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">추가</button>
+        </div>
+        <p id="form-message" class="message" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- F2: 학습 중 카드 목록 / F4: 카드 삭제 / F12: 카드 검색 -->
+    <section class="panel" aria-labelledby="card-list-heading">
+      <div class="list-header">
+        <h2 id="card-list-heading">카드 목록</h2>
+        <span id="card-count" class="badge">0장</span>
+      </div>
+      <div class="search-box">
+        <label for="search-input" class="sr-only">카드 검색</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="영어 단어 또는 뜻으로 검색..."
+          autocomplete="off"
+        />
+      </div>
+      <p id="storage-message" class="message message-error" role="alert" aria-live="polite"></p>
+      <ul id="card-list" class="card-list"></ul>
+      <p id="empty-state" class="empty-state" hidden>등록된 카드가 없습니다. 위에서 새 카드를 추가해 보세요.</p>
+    </section>
+  </main>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
