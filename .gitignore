@@ -1,0 +1,24 @@
+# 패키지 의존성 (package.json과 package-lock.json으로 재설치 가능)
+node_modules/
+
+# 테스트 커버리지 및 빌드 결과물
+coverage/
+dist/
+
+# 환경 변수 및 비밀 값 (API 키, 비밀번호 등 절대 업로드 금지)
+.env
+.env.*
+!.env.example
+
+# 로그 파일
+*.log
+npm-debug.log*
+
+# 운영체제(OS) 자동 생성 임시 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터 개인 설정
+.vscode/
+.idea/
