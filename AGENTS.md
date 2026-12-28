@@ -12,15 +12,14 @@
 
 ## 명령
 - 테스트: npm test
-- 실행: npm start (http://localhost:3000)
+- 린트: npm run lint (자동 수정: npm run lint:fix)
 
 ## 규칙
-- SPEC.md에 없는 기능은 추가하지 않는다. 필요하면 먼저 제안하고 묻는다.
-- 로직은 src/cards.js에, 화면 코드는 src/app.js에 둔다.
-- 외부 라이브러리를 설치하지 않는다.
-- 테스트 파일(test/)은 사람의 허락 없이 수정하지 않는다.
+- 실행용 라이브러리(dependencies)를 설치하지 않는다. 개발 도구(devDependencies)는 package.json에 있는 것만 쓴다.
+- 테스트 파일(test/)과 eslint.config.js는 사람의 허락 없이 수정하지 않는다.
+- 린트 오류를 eslint-disable 주석으로 숨기지 않는다.
 
 ## 완료의 정의 (Definition of Done)
-1. npm test 가 모두 통과한다.
+1. npm test 가 모두 통과하고, npm run lint 의 오류(error)가 0개다.
 2. 변경한 기능과 관련된 SPEC.md 완료 기준(AC)을 브라우저에서 확인했다.
 3. 마지막 보고에 "어떤 AC를 어떻게 확인했는지"를 적는다.
