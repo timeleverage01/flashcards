@@ -164,6 +164,12 @@ function handleFlip() {
   renderStudy();
 }
 
+// 특정 카드 1장을 새 객체로 교체하고 저장한다
+function replaceCard(updatedCard) {
+  cards = cards.map((item) => (item.id === updatedCard.id ? updatedCard : item));
+  saveCards(cards);
+}
+
 // F7, F8: 알아요 / 몰라요 처리 (반드시 src/cards.js의 gradeCard 사용)
 function handleGrade(isKnown) {
   const card = getCurrentCard();
@@ -177,29 +183,77 @@ function handleGrade(isKnown) {
 
   if (isKnown) {
     retriedIds.delete(card.id);
-    cards = cards.map((item) => (item.id === card.id ? updated : item));
-    saveCards(cards);
+    replaceCard(updated);
     studyFeedback.textContent = updated.graduated
       ? `"${card.front}" 카드를 졸업했습니다!`
       : `"${card.front}" → 상자 ${updated.box} (다음 복습: ${updated.nextReview})`;
   } else if (!retriedIds.has(card.id)) {
     // 첫 번째 몰라요: 상자 1로 초기화하고 오늘 학습 대기열 맨 뒤로 1회 이동 (SPEC.md 4.2, AC4)
     retriedIds.add(card.id);
-    const retryCard = { ...updated, nextReview: today };
-    cards = cards.map((item) => (item.id === card.id ? retryCard : item));
+    replaceCard({ ...updated, nextReview: today });
     studyQueue.push(card.id);
-    saveCards(cards);
     studyFeedback.textContent = `"${card.front}" → 상자 1로 이동 (오늘 마지막에 1번 더 복습합니다)`;
   } else {
     // 두 번째 몰라요: gradeCard 결과(상자 1, 내일 복습) 그대로 반영 (SPEC.md 4.2, AC4)
     retriedIds.delete(card.id);
-    cards = cards.map((item) => (item.id === card.id ? updated : item));
-    saveCards(cards);
+    replaceCard(updated);
     studyFeedback.textContent = `"${card.front}" → 상자 1 (다음 복습: ${updated.nextReview})`;
   }
 
   isFlipped = false;
   renderStudy();
+}
+
+// 카드 목록이 비어 있을 때 보여줄 안내 문구를 반환한다
+function getEmptyListMessage(query) {
+  if (query.trim()) {
+    return '검색 결과가 없습니다.';
+  }
+  if (listView === 'graduated') {
+    return '아직 졸업한 카드가 없습니다.';
+  }
+  return '등록된 카드가 없습니다. 위에서 새 카드를 추가해 보세요.';
+}
+
+// 카드 1장(<li>) DOM 요소를 생성한다 (textContent 사용으로 XSS 방지)
+function createCardListItem(card) {
+  const item = document.createElement('li');
+  item.className = 'card-item';
+
+  const content = document.createElement('div');
+  content.className = 'card-content';
+
+  const frontEl = document.createElement('div');
+  frontEl.className = 'card-front';
+  frontEl.textContent = card.front;
+
+  const backEl = document.createElement('div');
+  backEl.className = 'card-back';
+  backEl.textContent = card.back;
+
+  const metaEl = document.createElement('div');
+  metaEl.className = 'card-meta';
+
+  const boxEl = document.createElement('span');
+  boxEl.className = 'box-tag';
+  boxEl.textContent = card.graduated ? '졸업 (상자 5)' : `상자 ${card.box}`;
+
+  const reviewEl = document.createElement('span');
+  reviewEl.textContent = card.graduated
+    ? '완전 암기 완료'
+    : `다음 복습: ${card.nextReview ?? '-'}`;
+
+  metaEl.append(boxEl, reviewEl);
+  content.append(frontEl, backEl, metaEl);
+
+  const deleteBtn = document.createElement('button');
+  deleteBtn.type = 'button';
+  deleteBtn.className = 'btn btn-danger';
+  deleteBtn.textContent = '삭제';
+  deleteBtn.addEventListener('click', () => handleDeleteCard(card));
+
+  item.append(content, deleteBtn);
+  return item;
 }
 
 // F2, F4, F9, F12: 카드 관리 목록 렌더링
@@ -215,57 +269,14 @@ function renderCardList() {
   cardListEl.replaceChildren();
 
   if (visibleCards.length === 0) {
-    if (query.trim()) {
-      listEmptyEl.textContent = '검색 결과가 없습니다.';
-    } else if (listView === 'graduated') {
-      listEmptyEl.textContent = '아직 졸업한 카드가 없습니다.';
-    } else {
-      listEmptyEl.textContent = '등록된 카드가 없습니다. 위에서 새 카드를 추가해 보세요.';
-    }
+    listEmptyEl.textContent = getEmptyListMessage(query);
     listEmptyEl.hidden = false;
     return;
   }
 
   listEmptyEl.hidden = true;
-
   for (const card of visibleCards) {
-    const item = document.createElement('li');
-    item.className = 'card-item';
-
-    const content = document.createElement('div');
-    content.className = 'card-content';
-
-    const frontEl = document.createElement('div');
-    frontEl.className = 'card-front';
-    frontEl.textContent = card.front;
-
-    const backEl = document.createElement('div');
-    backEl.className = 'card-back';
-    backEl.textContent = card.back;
-
-    const metaEl = document.createElement('div');
-    metaEl.className = 'card-meta';
-
-    const boxEl = document.createElement('span');
-    boxEl.className = 'box-tag';
-    boxEl.textContent = card.graduated ? '졸업 (상자 5)' : `상자 ${card.box}`;
-
-    const reviewEl = document.createElement('span');
-    reviewEl.textContent = card.graduated
-      ? '완전 암기 완료'
-      : `다음 복습: ${card.nextReview ?? '-'}`;
-
-    metaEl.append(boxEl, reviewEl);
-    content.append(frontEl, backEl, metaEl);
-
-    const deleteBtn = document.createElement('button');
-    deleteBtn.type = 'button';
-    deleteBtn.className = 'btn btn-danger';
-    deleteBtn.textContent = '삭제';
-    deleteBtn.addEventListener('click', () => handleDeleteCard(card));
-
-    item.append(content, deleteBtn);
-    cardListEl.append(item);
+    cardListEl.append(createCardListItem(card));
   }
 }
 
