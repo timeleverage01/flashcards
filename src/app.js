@@ -212,7 +212,7 @@ function renderCardList() {
 
   const query = searchInput.value;
   const visibleCards = filterCards(targetCards, query);
-  cardListEl.innerHTML = '';
+  cardListEl.replaceChildren();
 
   if (visibleCards.length === 0) {
     if (query.trim()) {
