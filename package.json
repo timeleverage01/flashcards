@@ -4,6 +4,13 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "start": "npx serve ."
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "check": "npm test && npm run lint"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }

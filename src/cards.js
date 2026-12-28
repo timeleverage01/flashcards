@@ -29,35 +29,20 @@ function createId() {
 // 첫 방문 체험용 예시 카드 3장 생성 (SPEC.md 3.6, F11, AC6)
 export function createSampleCards(today = getTodayDate()) {
   const baseTime = new Date(`${today}T09:00:00.000Z`).getTime();
-  return [
-    {
-      id: createId(),
-      front: 'orange',
-      back: '오렌지',
-      box: 1,
-      nextReview: today,
-      graduated: false,
-      createdAt: new Date(baseTime).toISOString(),
-    },
-    {
-      id: createId(),
-      front: 'book',
-      back: '책',
-      box: 2,
-      nextReview: today,
-      graduated: false,
-      createdAt: new Date(baseTime + 1000).toISOString(),
-    },
-    {
-      id: createId(),
-      front: 'serendipity',
-      back: '뜻밖의 행운',
-      box: 1,
-      nextReview: today,
-      graduated: false,
-      createdAt: new Date(baseTime + 2000).toISOString(),
-    },
+  const samples = [
+    ['orange', '오렌지', 1],
+    ['book', '책', 2],
+    ['serendipity', '뜻밖의 행운', 1],
   ];
+  return samples.map(([front, back, box], index) => ({
+    id: createId(),
+    front,
+    back,
+    box,
+    nextReview: today,
+    graduated: false,
+    createdAt: new Date(baseTime + index * 1000).toISOString(),
+  }));
 }
 
 // 카드 추가 (SPEC.md 4.1, F1, AC1, AC2, AC7)
@@ -141,6 +126,7 @@ export function addDays(dateStr, days) {
 
 // 학습 결과(알아요/몰라요)에 따라 새 카드 상태를 계산한다 — 원본 불변성 유지 (SPEC.md 4.2, F8)
 export function gradeCard(card, isKnown, today) {
+
   if (isKnown) {
     // 상자 5에서 맞히면 상자는 5로 유지하고 졸업 처리한다 (AC14)
     if (card.box >= 5) {
