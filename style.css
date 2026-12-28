@@ -299,6 +299,28 @@ body {
   margin-bottom: 12px;
 }
 
+.box-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stat-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.stat-chip.has-cards {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
 .filter-toggle {
   display: inline-flex;
   gap: 4px;

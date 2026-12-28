@@ -1,0 +1,17 @@
+{
+  "command-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          { "type": "command", "command": "node .agents/hooks/guard.mjs", "timeout": 10 }
+        ]
+      }
+    ]
+  },
+  "checks-before-stop": {
+    "Stop": [
+      { "type": "command", "command": "node .agents/hooks/stop-check.mjs", "timeout": 120 }
+    ]
+  }
+}

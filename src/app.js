@@ -9,6 +9,7 @@ import {
   parseStoredCards,
   gradeCard,
   getDueCards,
+  getBoxCounts,
 } from './cards.js';
 
 // 화면 요소 참조
@@ -39,6 +40,7 @@ const formMessage = document.getElementById('form-message');
 const viewLearningBtn = document.getElementById('view-learning');
 const viewGraduatedBtn = document.getElementById('view-graduated');
 const searchInput = document.getElementById('search-input');
+const boxStatsEl = document.getElementById('box-stats');
 const cardListEl = document.getElementById('card-list');
 const listEmptyEl = document.getElementById('list-empty');
 
@@ -256,9 +258,22 @@ function createCardListItem(card) {
   return item;
 }
 
-// F2, F4, F9, F12: 카드 관리 목록 렌더링
+// F13: 학습 중 카드의 상자별(1~5) 개수를 화면에 그린다
+function renderBoxStats() {
+  const counts = getBoxCounts(cards);
+  boxStatsEl.replaceChildren();
+  for (let box = 1; box <= 5; box += 1) {
+    const chip = document.createElement('span');
+    chip.className = counts[box] > 0 ? 'stat-chip has-cards' : 'stat-chip';
+    chip.textContent = `상자 ${box}: ${counts[box]}장`;
+    boxStatsEl.append(chip);
+  }
+}
+
+// F2, F4, F9, F12, F13: 카드 관리 목록 렌더링
 function renderCardList() {
   renderBadges();
+  renderBoxStats();
   const targetCards =
     listView === 'graduated'
       ? cards.filter((card) => card.graduated)

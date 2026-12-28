@@ -168,3 +168,14 @@ export function getDueCards(cards, today) {
       return String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? ''));
     });
 }
+
+// 학습 중 카드의 상자별(1~5) 개수를 집계한 새 객체를 반환한다 (SPEC.md F13, AC19)
+export function getBoxCounts(cards) {
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  for (const card of cards) {
+    if (!card.graduated && counts[card.box] !== undefined) {
+      counts[card.box] += 1;
+    }
+  }
+  return counts;
+}

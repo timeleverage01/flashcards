@@ -1,3 +1,6 @@
+# Stop 훅 임시 재시도 카운터
+.agents/hooks/.stop-retries
+
 # 패키지 의존성 (package.json과 package-lock.json으로 재설치 가능)
 node_modules/
 
