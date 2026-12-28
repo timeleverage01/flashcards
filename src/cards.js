@@ -126,6 +126,7 @@ export function addDays(dateStr, days) {
 
 // 학습 결과(알아요/몰라요)에 따라 새 카드 상태를 계산한다 — 원본 불변성 유지 (SPEC.md 4.2, F8)
 export function gradeCard(card, isKnown, today) {
+
   if (isKnown) {
     // 상자 5에서 맞히면 상자는 5로 유지하고 졸업 처리한다 (AC14)
     if (card.box >= 5) {
