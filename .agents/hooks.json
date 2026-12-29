@@ -4,14 +4,14 @@
       {
         "matcher": "run_command",
         "hooks": [
-          { "type": "command", "command": "node .agents/hooks/guard.mjs", "timeout": 10 }
+          { "type": "command", "command": "node hooks/guard.mjs", "timeout": 10 }
         ]
       }
     ]
   },
   "checks-before-stop": {
     "Stop": [
-      { "type": "command", "command": "node .agents/hooks/stop-check.mjs", "timeout": 120 }
+      { "type": "command", "command": "node hooks/stop-check.mjs", "timeout": 120 }
     ]
   }
 }

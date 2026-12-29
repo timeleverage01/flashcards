@@ -2,6 +2,12 @@
 // 하나라도 실패하면 멈추지 못하게 하고(continue) 실패 내용을 알려준다. 최대 3번까지만.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// 훅 실행 시 작업 디렉터리(.agents/)와 무관하게 프로젝트 루트 기준으로 실행한다
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+process.chdir(ROOT);
 
 const COUNTER = '.agents/hooks/.stop-retries';
 const MAX_RETRIES = 3;
