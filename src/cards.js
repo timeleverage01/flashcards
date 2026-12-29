@@ -179,3 +179,4 @@ export function getBoxCounts(cards) {
   }
   return counts;
 }
+var DEBUG = true;
